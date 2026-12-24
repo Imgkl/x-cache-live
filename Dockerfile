@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# X-Cache Live: Node 24 + Hono + better-sqlite3. Builds natively on a Raspberry Pi (linux/arm64).
+# X-Cache Live: Node 24 + Hono + better-sqlite3. Released for amd64 and arm64 by .github/workflows/release.yaml.
 FROM node:24-bookworm-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -12,7 +12,9 @@ RUN npm --prefix web run build && npm run build:server && npm prune --omit=dev \
  && echo "native modules OK for $(uname -m)"
 
 FROM node:24-bookworm-slim
-ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
+# the release tag, shown by /api/health and to MCP clients
+ARG VERSION=dev
+ENV NODE_ENV=production PORT=8080 DATA_DIR=/data APP_VERSION=$VERSION
 WORKDIR /app
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/node_modules ./node_modules

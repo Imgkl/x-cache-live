@@ -37,7 +37,7 @@ export function loadConfig(over: Partial<Config> = {}): Config {
   const env = process.env;
   const dataDir = path.resolve(over.dataDir ?? env.DATA_DIR ?? path.join(APP_ROOT, "data"));
   const cfg: Config = {
-    version: "1.0.0",
+    version: env.APP_VERSION || "dev",
     port: Number(env.PORT || 8080),
     host: env.HOST || "0.0.0.0",
     dataDir,

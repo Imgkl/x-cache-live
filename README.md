@@ -6,7 +6,7 @@ Your X bookmarks as a white, Pinterest-style wall, sorted into folders. Refresh 
 - **A new install starts empty**, with 15 folders and a filing guide. Your bookmarks come from X once you connect it. X only gives out the latest 800.
 - **Nothing personal is in this repo.** Posts, pictures, keys, the folder list as you changed it and your own guide all live in `data/`, which git ignores.
 
-**Install it → [DEPLOY.md](DEPLOY.md)**
+**Install it → [DEPLOY.md](DEPLOY.md)** · Images for amd64 and arm64: `ghcr.io/imgkl/x-cache-live` · [What changed](CHANGELOG.md)
 
 ## How a post gets its folder
 
@@ -71,6 +71,10 @@ npx vitest run --shard=1/3       # or in parts
 | `SEED_DIR`, `CONFIG_DIR` | import a bundle on the first start; other starting folders, rules and guide |
 | `X_API_BASE`, `OPENAI_BASE`, … | point a provider at the mocks |
 
+To run your own build in Docker: `docker build -t x-cache-live:dev .`, and put that name in `compose.yaml`.
+
+**Releasing:** add an entry for the new version to `CHANGELOG.md`, commit, then push a tag named like it (`vYYYY.MM.N`). GitHub Actions runs the tests, publishes the image and writes the release.
+
 ### Where things are
 
 ```
@@ -91,3 +95,7 @@ A § in a comment points to the first build spec, which isn't in this repo.
 - X sends no title or picture for a link in the cut-off part of a long post, so those posts show no link card.
 - Videos are played from X, not stored.
 - At most 25 folders.
+
+## License
+
+[MIT](LICENSE)

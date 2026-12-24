@@ -1,21 +1,22 @@
 # Installing X-Cache
 
-You need a 64-bit machine (a Raspberry Pi prints `aarch64` for `uname -m`) with Docker and its Compose plugin, and about 1 GB of free disk.
+You need a 64-bit machine (amd64 or arm64; a Raspberry Pi prints `aarch64` for `uname -m`) with Docker and its Compose plugin, and about 1 GB of free disk. Nothing is built on it: the image comes from GitHub.
 
 > **Keys:** enter them only on the app's **Settings** page, never in this folder or in `compose.yaml`. They are stored in `data/secrets.json` (readable by the app's user only), never written to the database, logs or exports, and never sent back to the browser: Settings shows just the last four characters.
 
-## 1. Build and start
+## 1. Start it
 
 ```bash
-git clone https://github.com/Imgkl/x-cache-live.git && cd x-cache-live
-cp compose.example.yaml compose.yaml            # change the port, time zone or address here
+mkdir x-cache-live && cd x-cache-live
+curl -fsSL https://raw.githubusercontent.com/Imgkl/x-cache-live/main/compose.example.yaml -o compose.yaml
+                                                # change the port, time zone or address in it
 mkdir -p data && sudo chown 1000:1000 data      # the container runs as uid 1000
-docker compose up -d --build
+docker compose up -d
 docker compose ps                               # "healthy" after about a minute
 curl -s http://127.0.0.1:8080/api/health        # {"ok":true,…}
 ```
 
-The first build takes a few minutes on a Pi. The first start creates `data/xcache.db` with 15 folders and no posts, and copies the starting folder list, rules and filing guide to `data/config/`.
+The first start creates `data/xcache.db` with 15 folders and no posts, and copies the starting folder list, rules and filing guide to `data/config/`.
 
 ## 2. Choose how you open it
 
@@ -51,7 +52,7 @@ docker compose down && tar xzf x-cache-backup-YYYY-MM-DD.tgz && rm -f data/xcach
 
 After a restore, enter the four keys again and press Connect X. Agents need new tokens too.
 
-To update: `git pull`, then `docker compose up -d --build`. The database is brought up to date on start.
+To update: `docker compose pull && docker compose up -d`. With a fixed version in `compose.yaml`, change it there first. The database is brought up to date on start, and an older version may not read it afterwards, so keep a backup from before. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## 5. Troubleshooting
 

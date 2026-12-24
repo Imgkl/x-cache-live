@@ -1,8 +1,7 @@
-# Copy to compose.yaml (ignored by git), change what you need, then: docker compose up -d --build
+# Save as compose.yaml, change what you need, then: docker compose up -d
 services:
   x-cache:
-    build: .
-    image: x-cache-live
+    image: ghcr.io/imgkl/x-cache-live:latest # or a fixed version from the Releases page
     container_name: x-cache-live
     restart: unless-stopped
     ports:
