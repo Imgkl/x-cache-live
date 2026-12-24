@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.server.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "." },
+  "include": ["server/src", "mocks", "tests", "scripts/*.ts"],
+  // imports web/src/lib/search.ts (browser module resolution); web's own tsc -b checks that code
+  "exclude": ["tests/t19-search.test.ts"]
+}

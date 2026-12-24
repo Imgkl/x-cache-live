@@ -1,0 +1,136 @@
+# taxonomy.yaml: the folder list every classifier layer uses (order = letter order A..T; "other" = U).
+# Edit descriptions from Settings > Folders; the app rewrites this file and bumps taxonomy_version.
+version: 1
+folders:
+  - slug: claude-code
+    name: "Claude Code"
+    letter: A
+    description: "Claude Code product, prompts, plugins, desktop mods, Anthropic coding workflows"
+    typical: "Claude Code prompts, CC plugins, desktop mods, Anthropic tips"
+    hue: 22
+  - slug: ai-agents
+    name: "AI · agents"
+    letter: B
+    description: "Coding agents, Codex, Cursor, MCP, agent skills, multi-agent workflows"
+    typical: "Codex, Cursor skills, MCP servers, agent tooling"
+    hue: 250
+  - slug: ai-image-mj
+    name: "AI · image / MJ"
+    letter: C
+    description: "Midjourney srefs, ChatGPT image prompts, generative image workflows"
+    typical: "MJ sref codes, image prompt recipes, AI avatars"
+    hue: 265
+    design: true
+  - slug: flutter-dart
+    name: "Flutter / Dart"
+    letter: D
+    description: "Flutter packages, Dart tips, pub.dev, Flutter UI/state"
+    typical: "pub.dev packages, Flutter animations, Dart patterns, state management"
+    hue: 205
+  - slug: swiftui-ios
+    name: "SwiftUI / iOS"
+    letter: E
+    description: "SwiftUI, iOS/macOS UI, Xcode, App Store, Apple developer tutorials"
+    typical: "SwiftUI tutorials, iOS animations, App Store tips, Metal+SwiftUI"
+    hue: 15
+  - slug: webgpu-shaders
+    name: "WebGPU / shaders"
+    letter: F
+    description: "WebGPU, GLSL/Metal shaders, shader libraries, GPU visual effects code"
+    typical: "WebGPU components, Metal shaders, GLSL effects"
+    hue: 230
+    design: true
+  - slug: animations-motion
+    name: "Animations / motion"
+    letter: G
+    description: "UI animation, motion design, transitions, liquid glass, loaders (non-shader-primary)"
+    typical: "micro-interactions, scroll animations, glass effects, loaders"
+    hue: 345
+    design: true
+  - slug: fonts-type
+    name: "Fonts / type"
+    letter: H
+    description: "Font releases, typography tips, type foundries, free font packs"
+    typical: "free font packs, typography settings, variable fonts"
+    hue: 40
+    design: true
+  - slug: color-palettes
+    name: "Color palettes"
+    letter: I
+    description: "Color palettes, gradients, color systems"
+    typical: "curated palettes, gradient recipes, app color systems"
+    hue: 300
+    design: true
+  - slug: icons-assets
+    name: "Icons / assets"
+    letter: J
+    description: "Icon packs, SVG assets, illustrations, design asset drops"
+    typical: "icon sets, SVG arrows, app icon widgets"
+    hue: 175
+    design: true
+  - slug: ui-design-inspo
+    name: "UI design / inspo"
+    letter: K
+    description: "UI/UX inspiration, Figma, design workflows, component galleries, landing patterns"
+    typical: "Figma tips, UI galleries, design challenges, inspiration sites"
+    hue: 330
+    design: true
+  - slug: indie-tools-apps
+    name: "Indie tools / apps"
+    letter: L
+    description: "Shipped indie tools, Chrome extensions, screenshot/recording apps, utility launches"
+    typical: "screenshot tools, menu bar apps, utility launches"
+    hue: 160
+  - slug: open-source
+    name: "Open source"
+    letter: M
+    description: "OSS releases, GitHub repos worth starring, open-sourced libraries (when not Flutter/Swift-specific)"
+    typical: "repo drops, OSS announcements"
+    hue: 140
+  - slug: dev-tips
+    name: "Dev tips"
+    letter: N
+    description: "Coding tips, architecture notes, CLI/terminal configs, developer productivity"
+    typical: "Ghostty config, CLI tips, code patterns"
+    hue: 220
+  - slug: web-frontend
+    name: "Web / frontend"
+    letter: O
+    description: "Web frontend, CSS/Tailwind, React/Next, portfolios, landing pages"
+    typical: "CSS tricks, React tips, portfolio sites"
+    hue: 190
+  - slug: creative-coding
+    name: "Creative coding"
+    letter: P
+    description: "Generative/creative experiments, physics toys, ASCII art, playful interactive demos"
+    typical: "interactive toys, ASCII editors, generative demos"
+    hue: 55
+    design: true
+  - slug: apple-hardware
+    name: "Apple / hardware"
+    letter: Q
+    description: "Apple product/hardware news, MagSafe accessories, device tips"
+    typical: "Apple accessories, device tips"
+    hue: 0
+  - slug: career-growth
+    name: "Career / growth"
+    letter: R
+    description: "Career advice, interview prep, X/growth, indie maker mindset"
+    typical: "interview resources, creator growth"
+    hue: 95
+  - slug: media-visual
+    name: "Media / visual"
+    letter: S
+    description: "Media-only posts, film stills, photos, visual drops without clear niche text"
+    typical: "empty-text media, film stills, photo drops"
+    hue: 280
+    design: true
+  - slug: misc
+    name: "Misc"
+    letter: T
+    description: "Ambiguous leftovers only after all other folders; keep under ~8%"
+    typical: "unclear one-offs"
+    hue: 210
+other:
+  letter: U
+  description: "none of the folders above fits well"

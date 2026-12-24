@@ -1,0 +1,10 @@
+node_modules
+web/node_modules
+web/dist
+server/dist
+data
+data.bak*
+compose.yaml
+*.bak
+tests/.out
+screenshots

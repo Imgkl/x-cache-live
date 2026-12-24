@@ -1,0 +1,14 @@
+# Copy to compose.yaml (ignored by git), change what you need, then: docker compose up -d --build
+services:
+  x-cache:
+    build: .
+    image: x-cache-live
+    container_name: x-cache-live
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080" # only this machine; "8080:8080" opens it to your network (the app asks for a login)
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: UTC # your time zone: the budget month and the times in run messages follow it
+      # PUBLIC_BASE_URL: https://pi.your-tailnet.ts.net # when you open the app on a Tailscale address

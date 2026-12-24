@@ -1,0 +1,129 @@
+# The folders a new install starts with (order = letter order; "Other" comes last).
+# Change them in Settings > Folders: the app keeps its own copy in data/config/taxonomy.yaml and never writes here.
+version: 1
+folders:
+  - slug: ai-agents
+    name: "AI"
+    letter: A
+    description: "Everything AI as a subject: coding agents and assistants (Claude, Codex, Cursor, Copilot, Gemini CLI), MCP servers, agent skills and frameworks, LLM tooling, prompts for coding, model and company news. Claude Code posts live here too, tagged Claude Code"
+    not_for: "Generating images or video with AI (AI images); a post whose point is the thing that was built rather than the AI that built it (file by what was built)"
+    typical: "Codex workflows, Cursor rules, MCP servers, Claude Code hooks, model launches"
+    hue: 250
+    tag: "AI"
+  - slug: ai-image-mj
+    name: "AI images"
+    letter: B
+    description: "Generating images and video with AI: Midjourney srefs and prompts, ChatGPT or Gemini image prompts, AI art workflows, AI avatars, generated images worth keeping as reference"
+    not_for: "Coding agents and AI tooling (AI)"
+    typical: "MJ sref codes, image prompt recipes, AI avatars, generated reference images"
+    hue: 265
+    design: true
+    tag: "AI image"
+  - slug: flutter-dart
+    name: "Flutter / Dart"
+    letter: C
+    description: "Anything built with Flutter or Dart: pub.dev packages, widgets, Flutter animations and UI, state management, Dart language features and tooling, agent skills for Flutter. The platform wins over the effect and over the kind: a Flutter animation, package launch or open-source repo goes here"
+    not_for: "Native Apple code (SwiftUI / iOS); React Native, web or other frameworks (Web / frontend or their folder)"
+    typical: "pub.dev packages, Flutter animations, Dart patterns, state management"
+    hue: 205
+  - slug: swiftui-ios
+    name: "SwiftUI / iOS"
+    letter: D
+    description: "Native Apple-platform development: SwiftUI, UIKit, Swift, Xcode, iOS and macOS app code, Liquid Glass and .glassEffect APIs, App Store submission and review. The platform wins over the effect and over the kind: a SwiftUI animation, library launch or repo goes here"
+    not_for: "Shader code as the main subject, including Metal shaders (Shaders / GPU); using a Mac or iPhone rather than coding for it (Apple); Flutter (Flutter / Dart)"
+    typical: "SwiftUI tutorials, .glassEffect tricks, Xcode tips, Swift packages"
+    hue: 15
+  - slug: webgpu-shaders
+    name: "Shaders / GPU"
+    letter: E
+    description: "Shader and GPU graphics code: WebGPU, WebGL, GLSL, Metal and HLSL shaders, three.js shader materials, GPU particles and post-processing. The shader itself is the subject"
+    not_for: "SwiftUI views that only use a built-in effect (SwiftUI / iOS); playful demos that are not shader-centric (Creative coding)"
+    typical: "WebGPU components, Metal shaders, GLSL effects"
+    hue: 230
+    design: true
+    tag: "Shaders"
+  - slug: fonts-type
+    name: "Fonts"
+    letter: F
+    description: "Typefaces and typography: font releases, free font packs, type foundries, variable fonts, typesetting tips, and tools that make or pick fonts"
+    not_for: "General UI layouts that merely use nice type (Design)"
+    typical: "free font packs, typography settings, variable fonts, font tools"
+    hue: 40
+    design: true
+    tag: "Fonts"
+  - slug: color-palettes
+    name: "Colors"
+    letter: G
+    description: "Colour as the subject: palettes, gradients, colour systems and tokens, colour theory, and tools or plugins that make palettes or gradients"
+    not_for: "Whole UI screens where colour is incidental (Design)"
+    typical: "curated palettes, gradient collections, mesh-gradient plugins, app colour systems"
+    hue: 300
+    design: true
+    tag: "Colors"
+  - slug: icons-assets
+    name: "Icons"
+    letter: H
+    description: "Icon packs, SVG assets, illustrations and 3D asset drops meant to be reused in designs, and tools that make them"
+    not_for: "Complete UI screens (Design); AI-generated images (AI images)"
+    typical: "icon sets, SVG arrows, app icon widgets, icon generators"
+    hue: 175
+    design: true
+    tag: "Icons"
+  - slug: ui-design-inspo
+    name: "Design"
+    letter: I
+    description: "Visual design reference: UI and UX inspiration, app and web screens, motion and micro-interactions, Figma files and plugins, design systems, component galleries, layout critique, illustration and visual references worth returning to"
+    not_for: "Fonts, colour palettes and icons as assets (their folders); implementation code (the platform folders); images made with AI (AI images); phone wallpapers (Misc)"
+    typical: "Figma tips, UI galleries, micro-interactions, design challenges, inspiration sites"
+    hue: 330
+    design: true
+    tag: "Design"
+  - slug: web-frontend
+    name: "Web / frontend"
+    letter: J
+    description: "Building for the web: HTML, CSS and Tailwind, JavaScript and TypeScript, React, Next, Svelte and React Native, shadcn components, web performance, portfolios and landing pages as built sites, web component libraries including animation libraries"
+    not_for: "Design mockups without code (Design); AI coding agents even when they write web code (AI); WebGPU and shaders (Shaders / GPU)"
+    typical: "CSS tricks, React tips, shadcn components, hover-effect libraries, portfolio sites"
+    hue: 190
+  - slug: creative-coding
+    name: "Creative coding"
+    letter: K
+    description: "Generative and creative experiments made with code: physics toys, ASCII art, playful interactive demos, generative art, interactive portfolio playgrounds"
+    not_for: "Shader-centric graphics (Shaders / GPU); product UI (Design); pictures not made with code (Design or AI images)"
+    typical: "interactive toys, ASCII editors, generative demos"
+    hue: 55
+    design: true
+  - slug: apple-hardware
+    name: "Apple"
+    letter: L
+    description: "Apple as a company and its hardware, and the Mac or iPhone as a user: iPhone, Mac and Vision Pro devices, accessories, Apple news and announcements, macOS and iOS tips, terminal one-liners that improve the Mac experience, utility apps for using the Mac"
+    not_for: "Writing code for Apple platforms (SwiftUI / iOS); developer tooling that happens to run on a Mac (Engineering)"
+    typical: "Apple accessories, macOS defaults one-liners, menu-bar utilities, Apple event news"
+    hue: 0
+    tag: "Apple"
+  - slug: career-growth
+    name: "Career"
+    letter: M
+    description: "Career and growth: job hunting, interviews, salaries, building an audience on X, indie-hacker business, launching and marketing a product, App Store ads and ASO"
+    not_for: "The product itself when the post is about its features (file by its topic)"
+    typical: "interview resources, creator growth, launch advice, ASO threads"
+    hue: 95
+    tag: "Career"
+  - slug: misc
+    name: "Misc"
+    letter: N
+    description: "Jokes and chatter, whatever they are about: memes, jokes, funny screenshots and stories, reactions, rants, film stills, people and pets, ordinary photos, games, wallpapers and phone home screens, open-ended questions to followers, personal updates, general news. Also anything that fits no other folder"
+    not_for: "A real thing with a topic, even when the post is short, unexplained, promotional or has a funny caption: a tool, product, repo, site, portfolio, screen, artwork, tutorial or tip (that topic's folder)"
+    typical: "programming memes, 'Claude fixed my WiFi' stories, cat pictures, film stills, wallpapers, questions to followers"
+    hue: 210
+  - slug: dev-tools-cli
+    name: "Engineering"
+    letter: O
+    description: "General software engineering not tied to one platform, and anything that helps the owner develop: terminals and shells (Ghostty, tmux, zsh), CLIs, editors and themes, git and GitHub, backend, databases, systems languages (Rust, Go, C++), security, performance, incident write-ups, developer utilities even when they run on a Mac"
+    not_for: "Flutter, SwiftUI/iOS, web frontend or shader-specific content (those folders); AI tooling (AI); using the Mac as a user rather than as a developer (Apple)"
+    typical: "Ghostty configs, git aliases, Rust crates, VS Code themes, Mac cleanup CLIs, incident breakdowns"
+    hue: 220
+    tag: "Engineering"
+other:
+  letter: P
+  description: "none of the folders above fits well"

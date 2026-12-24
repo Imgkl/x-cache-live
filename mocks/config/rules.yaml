@@ -1,0 +1,8 @@
+# rules.yaml: first match wins (top to bottom). Matching is case-insensitive.
+# when.author  = X handle without @          (exact)
+# when.domain  = host of the link card or any expanded URL (suffix match: "pub.dev" matches "www.pub.dev")
+# when.keyword = substring of the post text block, or /regex/flags
+# enabled: false keeps a rule listed but inactive (toggle it in Settings › Rules).
+version: 1
+rules:
+  - { id: a-ilse, when: { author: ilse_demo }, folder: color-palettes, enabled: false, suggested: true, note: "every sample post in one folder" }

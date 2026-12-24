@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-canvas: #f3f3f3;      /* neutral fill for chips/hover only (page is pure white) */
+  --color-canvas-2: #e9e9e9;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-ink-2: #2b2b2b;
+  --color-mute: #6e6e6e;
+  --color-faint: #a1a1a1;
+  --color-line: #ededed;
+  --color-line-2: #dcdcdc;
+  --color-accent: #1f5eff;
+  --color-accent-soft: #eaf0ff;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px -10px rgba(0,0,0,.14);
+  --shadow-lift: 0 2px 6px rgba(0,0,0,.05), 0 22px 48px -18px rgba(0,0,0,.22);
+  --shadow-pop: 0 0 0 1px rgba(0,0,0,.04), 0 24px 64px -16px rgba(0,0,0,.25);
+  --ease-out-soft: cubic-bezier(.2,.75,.2,1);
+}
+
+html, body, #root { min-height: 100%; background: #fff; }
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: #111; color: #fff; }
+
+.display { letter-spacing: -0.035em; line-height: 1.02; font-weight: 640; }
+.heading { letter-spacing: -0.022em; }
+
+@keyframes pop { from { opacity: 0; transform: scale(.94) translateY(10px); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop .45s var(--ease-out-soft) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s var(--ease-out-soft) both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade .2s ease both; }
+@keyframes modal { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+.modal-in { animation: modal .32s var(--ease-out-soft) both; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.chip-row { scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.no-ring:focus-visible { outline: none; }
+
+:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+.tweet-text a { color: var(--color-accent); text-decoration: none; }
+.tweet-text a:hover { text-decoration: underline; }
+.pin-text a { color: inherit; }
+
+/* image fade-in on load */
+.img-fade { opacity: 0; transition: opacity .45s ease, transform .6s var(--ease-out-soft); }
+.img-fade.loaded { opacity: 1; }
+
+/* edge fades for horizontal rails */
+.rail-mask-end   { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 72px), transparent 100%); }
+.rail-mask-start { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 100%); }
+.rail-mask-both  { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%); }
+@media (min-width: 1024px) { .lg\:\[mask-image\:none\] { -webkit-mask-image: none; mask-image: none; } }
+
+@keyframes popmenu { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.pop-menu { animation: popmenu .18s var(--ease-out-soft) both; transform-origin: top right; }
+
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skel {
+  background: linear-gradient(90deg, #f1f1f1 25%, #f8f8f8 50%, #f1f1f1 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---- live additions (§13) ---- */
+@keyframes card-enter { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.card-enter { animation: card-enter 320ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.indeterminate { animation: indeterminate 1.3s ease-in-out infinite; }
+@keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-in { animation: sheet-in .32s var(--ease-out-soft) both; }
+@keyframes sheet-up { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 639px) { .sheet-in { animation-name: sheet-up; } }
+@keyframes row-out { to { opacity: 0; transform: translateX(24px); height: 0; margin: 0; padding-top: 0; padding-bottom: 0; } }
+.row-out { animation: row-out .28s var(--ease-out-soft) both; overflow: hidden; }
+input[type="range"].range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px; background: #e9e9e9; outline: none; }
+input[type="range"].range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 999px; background: #111; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #111; }
+input[type="range"].range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: #111; border: 2px solid #fff; }
+
+/* update 7: page changes cross-fade with a small rise; the header and the tab row stay put (their underline slides) */
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-old(root) { animation: vt-out 160ms ease both; }
+::view-transition-new(root) { animation: vt-in 300ms var(--ease-out-soft) 60ms both; }
+::view-transition-group(header), ::view-transition-group(tabs) { animation-duration: 0s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* a folder tile acknowledges a post landing in it */
+@keyframes tile-bump { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+.tile-bump { animation: tile-bump 520ms var(--ease-out-soft); }
+@keyframes count-pop { 0% { transform: translateY(0); } 30% { transform: translateY(-3px); color: #16B364; } 100% { transform: translateY(0); } }
+.count-pop { display: inline-block; animation: count-pop 620ms var(--ease-out-soft); }
+/* cover images swap with a cross-fade */
+.cover-swap { animation: fade .45s ease both; }

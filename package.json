@@ -1,0 +1,33 @@
+{
+  "name": "x-cache-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build:server": "tsc -p tsconfig.server.json && node scripts/copy-migrations.mjs",
+    "build:web": "npm --prefix web run build",
+    "build": "npm run build:web && npm run build:server",
+    "start": "node server/dist/index.js",
+    "dev": "tsx watch server/src/index.ts",
+    "mocks": "tsx mocks/run.ts",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "sample": "tsx mocks/sample.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.4",
+    "better-sqlite3": "^13.0.3",
+    "hono": "^4.13.13",
+    "sharp": "^0.35.5",
+    "yaml": "^2.8.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.3"
+  }
+}
