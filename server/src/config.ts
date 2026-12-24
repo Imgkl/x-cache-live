@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { zoneOf } from "./time.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** Repo root: server/src → ../.. ; server/dist → ../.. */
@@ -30,6 +31,8 @@ export type Config = {
   /** Provider calls in flight per provider inside one job (spec: 2). */
   concurrency: number;
   scheduler: boolean;
+  /** TZ: every time the app shows or writes, and where the budget month starts. UTC when it is missing or not a zone */
+  timeZone: string;
   logToFile: boolean;
 };
 
@@ -59,6 +62,7 @@ export function loadConfig(over: Partial<Config> = {}): Config {
     timeoutMs: Number(env.PROVIDER_TIMEOUT_MS || 30000),
     concurrency: 2,
     scheduler: env.DISABLE_SCHEDULER !== "1",
+    timeZone: zoneOf(env.TZ) ?? "UTC",
     logToFile: true,
     ...over,
   };

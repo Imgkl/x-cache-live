@@ -3,7 +3,8 @@ import { reasonFor } from "../lib/reasons";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Check, ChevronDown, Copy, ExternalLink, FolderTree, ListChecks, Plus, RotateCcw, Tags, Trash2 } from "lucide-react";
-import { api, ApiError, ago, exactTime, usd, type KeyState } from "../lib/api";
+import { api, ApiError, ago, usd, type KeyState } from "../lib/api";
+import { clock, exactTime, zoneLabel } from "../lib/time";
 import type { Live } from "../hooks/useLive";
 import type { Item } from "../types";
 import { cn, visualOf } from "../lib/utils";
@@ -455,7 +456,7 @@ function ReadsChart({ days }: { days: { date: string; count: number }[] }) {
   const nice = max <= 4 ? max : Math.ceil(max / 5) * 5;
   const bw = (W - gap * (n - 1)) / n;
   const y = (v: number) => H - pad - (v / nice) * (H - pad - 6);
-  const fmt = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   const bar = (x: number, top: number, w: number) => { const h = H - pad - top; if (h <= 0) return ""; const r = Math.min(4, w / 2, h); return `M${x},${H - pad} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${H - pad} Z`; };
   return (
     <figure className="relative mt-5">
@@ -737,7 +738,6 @@ function Folders({ live, s, onSave }: { live: Live; s: SettingsT | null; onSave:
 const SCHED: [string, string][] = [["0", "Off"], ["10", "10 min"], ["30", "30 min"], ["60", "1 h"], ["360", "6 h"], ["720", "12 h"], ["1440", "24 h"]];
 export const everyLabel = (m: number) => (m < 60 ? `${m} min` : `${m / 60} h`);
 const inLabel = (ms: number) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? "any moment" : m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim(); };
-const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).replace(/\s?(am|pm)/i, (x) => " " + x.trim().toUpperCase());
 
 function Schedule({ live, s, onSave }: { live: Live; s: SettingsT; onSave: (p: Partial<SettingsT>, m?: string) => void }) {
   const [budget, setBudget] = useState(String(s.budget_monthly_usd));
@@ -760,7 +760,7 @@ function Schedule({ live, s, onSave }: { live: Live; s: SettingsT; onSave: (p: P
         {mins > 0 && sch && (sch.paused === "budget" ? <p className="text-ink">Paused: this month’s budget is used up.</p>
           : sch.paused === "x_not_connected" ? <p className="text-ink">Paused: X isn’t connected.</p>
           : sch.paused === "rate_limited" ? <p className="text-ink">Paused: X rate limit, retrying after it lifts.</p>
-          : sch.next_at ? <p>Next Refresh <b className="font-semibold text-ink">{inLabel(Date.parse(sch.next_at) - Date.now())}</b>, at {clock(sch.next_at)} IST{sch.last_at ? <> · {everyLabel(mins)} after the last one at {clock(sch.last_at)}</> : null}.</p> : null)}
+          : sch.next_at ? <p>Next Refresh <b className="font-semibold text-ink">{inLabel(Date.parse(sch.next_at) - Date.now())}</b>, at {clock(sch.next_at)} {zoneLabel(sch.next_at)}{sch.last_at ? <> · {everyLabel(mins)} after the last one at {clock(sch.last_at)}</> : null}.</p> : null)}
         {cm && <p>A Refresh that finds nothing costs {usd(cm.empty_poll, 3)} (one page of 10 X reads). Each new bookmark costs about {usd(cm.per_new, 3)} to read and file, however often you check: at your pace ({cm.new_per_month} in the last 30 days) that’s about {usd(cm.new_cost_month, 2)} a month.</p>}
         {cm && est != null && <p>Every {everyLabel(mins)}: about <b className="font-semibold text-ink">{usd(est, 2)} a month</b> ({usd(polls(mins) * cm.empty_poll, 2)} checking + {usd(cm.new_cost_month, 2)} for new bookmarks){est > s.budget_monthly_usd ? <span className="text-[#c4320a]"> · over your ${s.budget_monthly_usd} budget: it pauses when the budget runs out</span> : null}.</p>}
         {cm && <p className="text-faint">Checking cost per month: {SCHED.filter(([v]) => v !== "0").map(([v, l]) => `${l} ${usd(polls(Number(v)) * cm.empty_poll, 2)}`).join(" · ")}</p>}

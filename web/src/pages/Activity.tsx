@@ -1,7 +1,8 @@
 /** Activity (#activity, §13.6): every run with its costs; expand for items, decisions, API calls, errors. */
 import { useEffect, useState } from "react";
 import { Activity as ActivityIcon, ChevronDown } from "lucide-react";
-import { api, ago, exactTime, usd, type Run, type RunDetail } from "../lib/api";
+import { api, ago, usd, type Run, type RunDetail } from "../lib/api";
+import { exactTime } from "../lib/time";
 import type { Live } from "../hooks/useLive";
 import { cn, previewText, visualOf } from "../lib/utils";
 import type { Item } from "../types";

@@ -82,7 +82,8 @@ export function authRoutes(app: Hono, ctx: Ctx, body: <T>(c: Context, s: z.ZodTy
   app.get("/api/auth/me", (c) => {
     const l = ctx.secrets.login();
     const on = ctx.cfg.login;
-    return c.json({ required: on, configured: !!l, authed: !on || !!sessionOf(ctx, c), username: l?.username ?? null, setup: !!setupStatus(ctx)?.front });
+    const authed = !on || !!sessionOf(ctx, c);
+    return c.json({ required: on, configured: !!l, authed, username: l?.username ?? null, setup: !!setupStatus(ctx)?.front, time_zone: authed ? ctx.cfg.timeZone : null });
   });
   app.post("/api/auth/setup", async (c) => {
     if (ctx.secrets.login()) throw new HttpError(409, "configured", "A login already exists. Sign in instead");

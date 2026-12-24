@@ -1,6 +1,7 @@
 /** Accuracy report (#eval, §16.2): layers, thresholds current vs recommended, confusion, auto-file errors, cost. */
 import { useEffect, useState } from "react";
-import { api, ApiError, exactTime, usd } from "../lib/api";
+import { api, ApiError, usd } from "../lib/api";
+import { exactTime } from "../lib/time";
 import type { Live } from "../hooks/useLive";
 import { cn } from "../lib/utils";
 import { Bar, Btn, Card, Empty, Page, Stat, Toast, td, th } from "../components/ui";

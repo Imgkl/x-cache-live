@@ -5,6 +5,15 @@ code, publishes the image and writes the GitHub release from the entry here.
 
 Images: `ghcr.io/imgkl/x-cache-live:<version>`, or `:latest`, for amd64 and arm64.
 
+## v2026.12.2 — 2026-12-25
+
+- **Times follow your time zone.** Set `TZ` in `compose.yaml` and every time in
+  the app follows it, with the right label. Before, the pages always showed
+  Indian time. If `TZ` is missing or isn't a time zone, times are in UTC and the
+  log says so; a typo there can no longer make a refresh fail.
+- Agent reads per day are counted by the days of that zone.
+- "X rate limit, resumes at …" now says which time zone it means.
+
 ## v2026.12.1 — 2026-12-25
 
 - **First-time setup.** A new install now walks you through it: connect X, add

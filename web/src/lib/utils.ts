@@ -1,4 +1,5 @@
 import type { Item, Media, Seg } from "../types";
+import { shortDate } from "./time";
 
 export function plain(segs: Seg[] = []) {
   return segs.map((s) => s.v).join("");
@@ -13,11 +14,7 @@ export function relative(iso?: string, now = Date.now()) {
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
-  const d = new Date(t);
-  const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  return d.toLocaleDateString(undefined, sameYear
-    ? { month: "short", day: "numeric" }
-    : { month: "short", day: "numeric", year: "numeric" });
+  return shortDate(iso, now);
 }
 
 export function fmt(n?: number) {

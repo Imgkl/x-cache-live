@@ -59,12 +59,6 @@ export type Decision = {
 
 export const usd = (n: number | null | undefined, d = 4) => n == null ? "–" : n === 0 ? "$0" : n < 0.0001 ? "<$0.0001" : `$${n.toFixed(n >= 1 ? 2 : d)}`;
 
-/** "Fri 9 Oct, 1:12 PM IST" in the user's zone. */
-export function exactTime(iso: string) {
-  const d = new Date(iso);
-  const s = d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
-  return s.replace(/\s?(am|pm)/i, (m) => " " + m.trim().toUpperCase()).replace(/,(?=[^,]*$)/, ",") + " IST";
-}
 export function ago(iso: string | null | undefined, now = Date.now()) {
   if (!iso) return "never";
   const s = Math.max(0, (now - Date.parse(iso)) / 1000);
@@ -73,7 +67,6 @@ export function ago(iso: string | null | undefined, now = Date.now()) {
   if (s < 86400) return `${Math.round(s / 3600)} h ago`;
   return `${Math.round(s / 86400)} d ago`;
 }
-export const until = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 /** update 5: GET /api/credits (server/src/credits/credits.ts). */
 export type Credit = {

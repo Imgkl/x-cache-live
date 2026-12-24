@@ -9,6 +9,7 @@ import { searchBookmarks, getBookmark, getBookmarks, lastSynced, listFolders, li
 import { parseArgs, ToolInputError, type ToolName } from "./args.js";
 import { INVALID_PARAMS, INVALID_REQUEST, LEGACY, MCP_PROTOCOLS, MODERN, NO_METHOD, readVersion, SERVER_INFO, type Rpc, type RpcError } from "./protocol.js";
 import { mcpOn, tokenFor } from "./tokens.js";
+import { dayIn } from "../time.js";
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const FILTERS = {
@@ -60,15 +61,15 @@ function logCall(ctx: Ctx, tool: string, args: unknown, t0: number, by: Caller, 
 
 /** Usage for Settings › MCP: calls per day, per tool, and the latest calls. */
 export function mcpUsage(ctx: Ctx, days = 30) {
-  const since = new Date(Date.now() - (days - 1) * 86400_000);
-  since.setUTCHours(0, 0, 0, 0);
-  const rows = ctx.db.prepare("SELECT at, tool, ok FROM mcp_calls WHERE at >= ?").all(since.toISOString()) as { at: string; tool: string; ok: number }[];
-  const ist = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 10); // days in IST
+  const day = dayIn(ctx.cfg.timeZone), today = Date.parse(day(Date.now()));
   const byDay = new Map<string, number>();
-  for (let i = 0; i < days; i++) byDay.set(ist(new Date(Date.now() - (days - 1 - i) * 86400_000).toISOString()), 0);
+  for (let i = 0; i < days; i++) byDay.set(new Date(today - (days - 1 - i) * 86400_000).toISOString().slice(0, 10), 0);
+  // read a day more than needed, since a day starts at a different moment in every zone
+  const rows = (ctx.db.prepare("SELECT at, tool, ok FROM mcp_calls WHERE at >= ?").all(new Date(today - days * 86400_000).toISOString()) as { at: string; tool: string; ok: number }[])
+    .map((r) => ({ ...r, day: day(r.at) })).filter((r) => byDay.has(r.day));
   const byTool = new Map<string, number>();
   let errors = 0;
-  for (const r of rows) { const d = ist(r.at); if (byDay.has(d)) byDay.set(d, byDay.get(d)! + 1); byTool.set(r.tool, (byTool.get(r.tool) ?? 0) + 1); if (!r.ok) errors++; }
+  for (const r of rows) { byDay.set(r.day, byDay.get(r.day)! + 1); byTool.set(r.tool, (byTool.get(r.tool) ?? 0) + 1); if (!r.ok) errors++; }
   const recent = (ctx.db.prepare("SELECT at, tool, args_json, results, ms, ok, error, client, token FROM mcp_calls ORDER BY id DESC LIMIT 50").all() as { at: string; tool: string; args_json: string; results: number | null; ms: number; ok: number; error: string | null; client: string | null; token: string | null }[])
     .map((r) => ({ ...r, args: JSON.parse(r.args_json), ok: !!r.ok, args_json: undefined }));
   const last = ctx.db.prepare("SELECT MAX(at) at, COUNT(*) n FROM mcp_calls").get() as { at: string | null; n: number };

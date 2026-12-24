@@ -34,7 +34,7 @@ You pay the providers directly: $0.001 for each bookmark read from X, and about 
 | Accuracy | Replays the posts you filed by hand and shows how often the app agrees |
 | Settings | Keys, classifier, folders, schedule and budget, MCP, login, checks, archive, export |
 
-The app shows times in IST (Asia/Kolkata).
+Times are in the zone set by `TZ` in `compose.yaml` (UTC if it isn't set), for everyone who opens the app.
 
 ## MCP for agents
 

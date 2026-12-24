@@ -11,6 +11,7 @@ import { ProviderError } from "../providers/http.js";
 import { setKeyStatus } from "../x/oauth.js";
 import { itemById } from "../api/serialize.js";
 import { nowIso } from "../util.js";
+import { until as clockTime } from "../time.js";
 
 export const REFRESH_PAGE = 10;
 export const REFRESH_MAX_PAGES = 80;
@@ -43,7 +44,6 @@ function revive(ctx: Ctx, id: string, seq: number | null) {
   ctx.bus.emit("item.added", { item: itemById(ctx, id) });
 }
 
-const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: process.env.TZ || "Asia/Kolkata" });
 
 /** Shared handler for provider failures that end a run: X 429 → partial with resume time; 401 → key failed; 402 → out of credit. */
 export function endOnProviderError(ctx: Ctx, run: RunHandle, e: unknown, partialStats: Record<string, unknown>): JobResult {
@@ -51,7 +51,7 @@ export function endOnProviderError(ctx: Ctx, run: RunHandle, e: unknown, partial
     if (e.provider === "x" && e.kind === "rate") {
       const until = e.resetAt ?? new Date(Date.now() + 15 * 60 * 1000).toISOString();
       ctx.settings.set("rate_limited_until", until);
-      return { status: "partial", stats: { ...partialStats, rate_limited_until: until }, error: `X rate limit, resumes at ${hhmm(until)}` };
+      return { status: "partial", stats: { ...partialStats, rate_limited_until: until }, error: `X rate limit, resumes at ${clockTime(until, ctx.cfg.timeZone)}` };
     }
     if (e.kind === "credit") return { status: "failed", stats: partialStats, error: e.message };
     if (e.kind === "auth") {

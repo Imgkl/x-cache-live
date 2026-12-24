@@ -1,8 +1,10 @@
 /** Static report.html for data/eval/<ts>/ (same white, hairline look as the app). */
+import { stamp } from "../time.js";
+
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const pct = (x: number | null | undefined, d = 1) => (x == null ? "–" : `${(x * 100).toFixed(d)}%`);
 
-export function renderReportHtml(r: any): string {
+export function renderReportHtml(r: any, zone: string): string {
   const names = r.names as Record<string, string>;
   const layers = Object.entries(r.layers as Record<string, number>).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="n">${pct(v)}</td></tr>`).join("");
   const variants = r.gemini_variants ? Object.entries(r.gemini_variants).map(([k, v]) => `<tr><td>Gemini ${esc(k)} (kNN k=10)</td><td class="n">${pct(v as number)}</td></tr>`).join("") : "";
@@ -20,7 +22,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ededed;
 .card{border:1px solid #ededed;border-radius:12px;padding:16px 18px;margin:12px 0}.big{font-size:20px;font-weight:600;letter-spacing:-.01em}
 .cm td,.cm th{border:1px solid #f3f3f3;padding:2px;width:26px;height:22px;text-align:center;font-size:11px}.cm th.l{text-align:right;white-space:nowrap;padding-right:8px;width:auto}
 .err{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #ededed}.err img,.ph{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#f5f5f5;flex:none}.err p{margin:2px 0;color:#444}.err span{font-size:12px;color:#6e6e6e}</style></head>
-<body><main><h1>Accuracy test</h1><p class="m">${esc(new Date(r.generated_at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata" }))} IST · ${r.usable} of ${r.items} posts scored${r.user_labels != null ? ` · ${r.user_labels} label${r.user_labels === 1 ? "" : "s"} confirmed by you${r.taxonomy_labels ? `, ${r.taxonomy_labels} set by the taxonomy change` : ""}, ${r.seed_labels} from the Oct 7 keyword sorter` : ""} · policy ${esc(r.mode)} · target precision ${pct(r.target_precision, 0)}</p>
+<body><main><h1>Accuracy test</h1><p class="m">${esc(stamp(r.generated_at, zone))} · ${r.usable} of ${r.items} posts scored${r.user_labels != null ? ` · ${r.user_labels} label${r.user_labels === 1 ? "" : "s"} confirmed by you${r.taxonomy_labels ? `, ${r.taxonomy_labels} set by the taxonomy change` : ""}, ${r.seed_labels} from the Oct 7 keyword sorter` : ""} · policy ${esc(r.mode)} · target precision ${pct(r.target_precision, 0)}</p>
 <div class="card"><div class="big">${esc(r.summary)}</div>${r.advice.length ? `<p>${r.advice.map(esc).join("<br>")}</p>` : ""}</div>
 <h2>Thresholds</h2><table><tr><th></th><th>Setting</th><th class="n">Auto-filed</th><th class="n">Precision</th><th class="n">Wilson 95% low</th><th class="n">To sort</th></tr>${row("Current", r.current)}${row("Recommended", r.recommended)}</table>
 <h2>Each layer on its own (top-1 vs. your folders)</h2><table>${layers}${variants}</table>

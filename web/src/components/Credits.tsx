@@ -2,12 +2,12 @@
  *  admin key); otherwise what X-Cache measured, labelled as such, with a link to the provider's billing page. */
 import { useEffect, useState } from "react";
 import { ArrowUpRight, KeyRound, RotateCw } from "lucide-react";
-import { api, ApiError, ago, exactTime, money, usd, type Credit, type Credits } from "../lib/api";
+import { api, ApiError, ago, money, usd, type Credit, type Credits } from "../lib/api";
+import { date, exactTime } from "../lib/time";
 import type { Live } from "../hooks/useLive";
 import { cn } from "../lib/utils";
 import { Btn, Card, Dialog, inputCls } from "./ui";
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export function CreditsCard({ live }: { live: Live }) {
   const [d, setD] = useState<Credits | null>(null);
@@ -72,7 +72,7 @@ function ProviderCredit({ p, onKey }: { p: Credit; onKey: () => void }) {
         <div className="mt-3 flex items-baseline gap-1.5"><span className="text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-ink">{money(p.balance_usd)}</span><span className="text-[13px] text-mute">left</span></div>
         <div className="mt-2 text-[12.5px] leading-snug text-mute">
           {p.prepaid_usd != null && <>{money(p.prepaid_usd)} prepaid</>}{p.free_usd ? <> · {money(p.free_usd)} free</> : null}
-          {grant?.expires_at && <span className="block text-faint">Free credit expires {fmtDate(grant.expires_at)}</span>}
+          {grant?.expires_at && <span className="block text-faint">Free credit expires {date(grant.expires_at)}</span>}
         </div>
         <div className="mt-1 text-[12px] text-faint">X-Cache used {money(p.tracked_month_usd)} this month</div>
       </>) : p.source === "spend" ? (<>

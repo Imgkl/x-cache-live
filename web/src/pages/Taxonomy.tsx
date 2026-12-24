@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, ChevronDown, FolderTree, RotateCcw, Tag } from "lucide-react";
 import type { Folder, Item } from "../types";
-import { api, ApiError, ago, exactTime, usd } from "../lib/api";
+import { api, ApiError, ago, usd } from "../lib/api";
+import { exactTime } from "../lib/time";
 import type { Live } from "../hooks/useLive";
 import { cn, previewText, visualOf } from "../lib/utils";
 import { Btn, Card, Dialog, Page, Stat as UStat, Toast } from "../components/ui";

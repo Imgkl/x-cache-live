@@ -68,6 +68,7 @@ To update: `docker compose pull && docker compose up -d`. With a fixed version i
 | The import stopped | The card on the wall says why. *Continue* goes on from there and skips the posts that are already in |
 | *Key failed: OpenAI (401)* | Paste a new key, Save, Test |
 | *X rate limit, resumes at …* | Wait for that time |
+| Times are off, or say UTC | Set `TZ` in `compose.yaml` to your time zone (`Europe/Berlin`, `America/New_York`, …) and run `docker compose up -d`. If the name isn't one, `docker compose logs` says so |
 | Budget reached | Raise it in Settings › Schedule, or wait for next month |
 
 ---

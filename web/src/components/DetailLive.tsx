@@ -5,6 +5,7 @@ import { ChevronDown, Bookmark, Clock, Info } from "lucide-react";
 import type { Folder, Item } from "../types";
 import { api, ApiError, usd, type Decision } from "../lib/api";
 import type { Live } from "../hooks/useLive";
+import { stamp } from "../lib/time";
 import { cn } from "../lib/utils";
 import { Bar, Btn, Dialog } from "./ui";
 import { FolderPicker } from "./ToSort";
@@ -165,7 +166,7 @@ function DecisionView({ d, names, state }: { d: Decision; names: Record<string, 
         {d.luna && d.luna.mode !== "judge" && <Row label={`Luna`}>{d.luna.probs ? <div className="space-y-1">{top(d.luna.probs).map(([s, p], i) => <Prob key={s} slug={s} p={p} strong={i === 0} />)}</div> : <div className="text-ink">{names[d.luna.choice]} <span className="text-faint">(no logprobs)</span></div>}<div className="mt-1 text-[12px] text-faint">{d.luna.model}</div></Row>}
         {d.jev && <Row label="Jev ×2"><div className="space-y-1"><Prob slug={d.jev.pass1.choice} p={d.jev.pass1.probabilities[d.jev.pass1.choice] ?? 0} strong /><Prob slug={d.jev.pass2.choice} p={d.jev.pass2.probabilities[d.jev.pass2.choice] ?? 0} strong={d.jev.agree} /></div><div className="mt-1 text-[12px] text-faint">{d.jev.agree ? "both passes agree" : "the passes disagree"} · {d.jev.model}</div></Row>}
       </div>
-      <div className="mt-2 text-[12px] text-faint">{d.policy_version} · taxonomy v{d.taxonomy_version} · cost {usd(d.cost_usd, 5)} · {new Date(d.created_at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST</div>
+      <div className="mt-2 text-[12px] text-faint">{d.policy_version} · taxonomy v{d.taxonomy_version} · cost {usd(d.cost_usd, 5)} · {stamp(d.created_at)}</div>
     </div>
   );
 }

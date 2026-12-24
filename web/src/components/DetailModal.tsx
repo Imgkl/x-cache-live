@@ -5,6 +5,7 @@ import { TweetText } from "./TweetText";
 import { LinkCard } from "./LinkCard";
 import { QuoteCard } from "./QuoteCard";
 import { Verified } from "./Verified";
+import { exactTime, local } from "../lib/time";
 import { cn, fmt } from "../lib/utils";
 import type { Live } from "../hooks/useLive";
 import { DetailLive, MoveTo } from "./DetailLive";
@@ -228,7 +229,7 @@ export function DetailModal({
             )}
 
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-mute">
-              {item.createdAt && <time dateTime={item.createdAt} className="text-faint">{new Date(item.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>}
+              {item.createdAt && <time dateTime={item.createdAt} title={exactTime(item.createdAt)} className="text-faint">{local(item.createdAt, { dateStyle: "medium", timeStyle: "short" })}</time>}
               {item.counts.replies != null && <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} /> <b className="font-semibold text-ink">{fmt(item.counts.replies)}</b></span>}
               {item.counts.likes != null && <span className="inline-flex items-center gap-1.5"><Heart size={14} /> <b className="font-semibold text-ink">{fmt(item.counts.likes)}</b></span>}
               <a href={item.parentUrl || item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-ink hover:underline">

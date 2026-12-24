@@ -156,7 +156,7 @@ export async function runEval(ctx: Ctx, run: RunHandle, p: EvalParams): Promise<
   const dir = path.join(ctx.paths.eval, ts);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify(report, null, 1));
-  fs.writeFileSync(path.join(dir, "report.html"), renderReportHtml(report));
+  fs.writeFileSync(path.join(dir, "report.html"), renderReportHtml(report, ctx.cfg.timeZone));
   // per-post answers of every layer: the input for Review labels (label disagreements)
   fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ taxonomy_version: ctx.settings.get("taxonomy_version"), mode, decision: decisionCfg, label: p.label ?? null, items: recs }));
   const errs = recs.filter((r) => r.error).length;

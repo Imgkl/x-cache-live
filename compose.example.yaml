@@ -9,5 +9,5 @@ services:
     volumes:
       - ./data:/data
     environment:
-      TZ: UTC # your time zone: the budget month and the times in run messages follow it
+      TZ: UTC # your time zone, like Europe/Berlin or America/New_York: every time in the app follows it, and the budget month
       # PUBLIC_BASE_URL: https://pi.your-tailnet.ts.net # when you open the app on a Tailscale address

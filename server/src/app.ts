@@ -37,6 +37,7 @@ import { nowIso } from "./util.js";
 import { chooseFolders, closeSetup, resumeSetup, setupFolders, setupStatus, skipSetup } from "./setup.js";
 import { labelCandidates, reviewLabel, bulkAccept, undoLabels } from "./labels/review.js";
 import { getCredits, invalidateCredits } from "./credits/credits.js";
+import { dayIn } from "./time.js";
 import { teachList, teachAnswer, buildTeachSet } from "./labels/teach.js";
 import { runLearn, readGuideParts, writeGuideBase, deleteLearned } from "./labels/learn.js";
 import { planSummary, runTaxonomyPreview, latestChange, setOverrides, applyChange, rollbackChange, discardChange, defaultPlan, planById } from "./labels/taxonomyChange.js";
@@ -690,7 +691,7 @@ export function createApp(ctx: Ctx, opts: { scheduler?: Scheduler } = {}) {
   app.get("/api/export", (c) => {
     const data = buildData(ctx);
     const corrections = ctx.db.prepare("SELECT item_id, from_slug, to_slug, made_rule_id, created_at FROM corrections ORDER BY id").all();
-    c.header("Content-Disposition", `attachment; filename="x-cache-export-${new Date().toISOString().slice(0, 10)}.json"`);
+    c.header("Content-Disposition", `attachment; filename="x-cache-export-${dayIn(ctx.cfg.timeZone)(Date.now())}.json"`);
     return c.json({ exported_at: nowIso(), version: ctx.cfg.version, settings: publicSettings(ctx), rules: readRules(ctx.paths.rules), ...data, corrections });
   });
 

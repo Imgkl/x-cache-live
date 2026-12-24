@@ -12,6 +12,7 @@ import { LoginPage } from "./pages/Login";
 import { SetupPage } from "./pages/Setup";
 import { SharedPostPage } from "./pages/SharedPost";
 import { api, SHARED_POST } from "./lib/api";
+import { setZone } from "./lib/time";
 import "./index.css";
 
 /** One live connection (SSE + status) shared by the wall and the #settings / #activity / #eval pages. */
@@ -53,11 +54,13 @@ function Root({ fresh }: { fresh: boolean }) {
   return <App live={live} />;
 }
 
+type Me = { configured: boolean; authed: boolean; setup: boolean; time_zone: string | null };
+
 /** A shared post renders just that post; anything else waits for the login check first (no data loads before it). */
 function Gate() {
-  const [me, setMe] = useState<{ configured: boolean; authed: boolean; setup: boolean } | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { if (!SHARED_POST) void api("GET", "/api/auth/me").then(setMe).catch((e) => setErr(String(e.message || e))); }, []);
+  useEffect(() => { if (!SHARED_POST) void api<Me>("GET", "/api/auth/me").then((m) => { setZone(m.time_zone); setMe(m); }).catch((e) => setErr(String(e.message || e))); }, []);
   if (SHARED_POST) return <SharedPostPage base={SHARED_POST} />;
   if (err) return <div className="grid min-h-screen place-items-center p-8 text-center text-[14px] text-mute">Couldn’t reach X-Cache: {err}</div>;
   if (!me) return null;
