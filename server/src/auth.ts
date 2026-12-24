@@ -5,6 +5,7 @@ import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { z } from "zod";
 import type { Ctx } from "./context.js";
 import type { Login } from "./secrets.js";
+import { setupStatus } from "./setup.js";
 import { HttpError, nowIso, sha256 } from "./util.js";
 
 const COOKIE = "xc_session";
@@ -81,7 +82,7 @@ export function authRoutes(app: Hono, ctx: Ctx, body: <T>(c: Context, s: z.ZodTy
   app.get("/api/auth/me", (c) => {
     const l = ctx.secrets.login();
     const on = ctx.cfg.login;
-    return c.json({ required: on, configured: !!l, authed: !on || !!sessionOf(ctx, c), username: l?.username ?? null });
+    return c.json({ required: on, configured: !!l, authed: !on || !!sessionOf(ctx, c), username: l?.username ?? null, setup: !!setupStatus(ctx)?.front });
   });
   app.post("/api/auth/setup", async (c) => {
     if (ctx.secrets.login()) throw new HttpError(409, "configured", "A login already exists. Sign in instead");

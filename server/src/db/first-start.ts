@@ -68,6 +68,7 @@ function startEmpty(db: DB, cfg: Config, log?: Logger) {
     // steps that bring an older library up to date: there is nothing to bring
     st.set("tags_upgrade", 1);
     st.set("taxonomy_restore", { status: "skipped", at: nowIso(), reason: "new install", dismissed: true });
+    st.set("setup", { folders: false, skipped: false });
     st.touch();
   })();
   log?.info(`new library: ${tax.length} folders, no posts yet`);

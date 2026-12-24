@@ -3,7 +3,7 @@
 Your X bookmarks as a white, Pinterest-style wall, sorted into folders. Refresh brings new bookmarks in, saves their text and pictures, and files each one. It runs in one Docker container on your own machine (it was built for a Raspberry Pi) and keeps everything there.
 
 - **Stack:** Node 24, Hono, SQLite (better-sqlite3), sharp, zod. The web app is React 19, Vite and Tailwind.
-- **A new install starts empty**, with 15 folders and a filing guide. Your bookmarks come from X once you connect it. X only gives out the latest 800.
+- **A new install starts empty** and walks you through it: connect X, add three keys, choose the folders, bring in your bookmarks. X only gives out the latest 800.
 - **Nothing personal is in this repo.** Posts, pictures, keys, the folder list as you changed it and your own guide all live in `data/`, which git ignores.
 
 **Install it → [DEPLOY.md](DEPLOY.md)** · Images for amd64 and arm64: `ghcr.io/imgkl/x-cache-live` · [What changed](CHANGELOG.md)

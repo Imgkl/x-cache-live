@@ -9,16 +9,18 @@ import { EvalPage } from "./pages/EvalReport";
 import { TeachPage } from "./pages/Teach";
 import { TaxonomyPage } from "./pages/Taxonomy";
 import { LoginPage } from "./pages/Login";
+import { SetupPage } from "./pages/Setup";
 import { SharedPostPage } from "./pages/SharedPost";
 import { api, SHARED_POST } from "./lib/api";
 import "./index.css";
 
 /** One live connection (SSE + status) shared by the wall and the #settings / #activity / #eval pages. */
-const PAGE_IDS = new Set(["settings", "activity", "eval", "teach", "taxonomy"]);
+const PAGE_IDS = new Set(["settings", "activity", "eval", "teach", "taxonomy", "setup"]);
 /** The page part of the hash; Library's own state (#f=…, #open=…) is all "library". */
 const pageOf = (h: string) => { const p = h.replace(/^#/, "").split(/[/?]/)[0]; return PAGE_IDS.has(p) ? p : p === "labels" ? "teach" : ""; };
 
-function Root() {
+/** `fresh`: a new install with nothing in it yet, known from the login check, so the setup page shows without a flash of the wall. */
+function Root({ fresh }: { fresh: boolean }) {
   const live = useLive();
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -39,6 +41,10 @@ function Root() {
   const page = pageOf(hash);
   useEffect(() => { document.body.dataset.page = page; }, [page]);
   useEffect(() => { if (page !== "") window.scrollTo(0, 0); }, [page]);
+  const setup = live.status ? live.status.setup : undefined; // undefined: not known yet
+  // setup is over (or never was): its address leads to the library
+  useEffect(() => { if (page === "setup" && setup === null) location.replace("#"); }, [page, setup]);
+  if (page === "setup" || (page === "" && (setup === undefined ? fresh : setup?.front))) return <SetupPage live={live} />;
   if (page === "settings") return <SettingsPage live={live} />;
   if (page === "activity") return <ActivityPage live={live} />;
   if (page === "eval") return <EvalPage live={live} />;
@@ -49,14 +55,14 @@ function Root() {
 
 /** A shared post renders just that post; anything else waits for the login check first (no data loads before it). */
 function Gate() {
-  const [me, setMe] = useState<{ configured: boolean; authed: boolean } | null>(null);
+  const [me, setMe] = useState<{ configured: boolean; authed: boolean; setup: boolean } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { if (!SHARED_POST) void api("GET", "/api/auth/me").then(setMe).catch((e) => setErr(String(e.message || e))); }, []);
   if (SHARED_POST) return <SharedPostPage base={SHARED_POST} />;
   if (err) return <div className="grid min-h-screen place-items-center p-8 text-center text-[14px] text-mute">Couldn’t reach X-Cache: {err}</div>;
   if (!me) return null;
-  if (!me.authed) return <LoginPage configured={me.configured} />;
-  return <Root />;
+  if (!me.authed) return <LoginPage configured={me.configured} fresh={me.setup} />;
+  return <Root fresh={me.setup} />;
 }
 
 createRoot(document.getElementById("root")!).render(

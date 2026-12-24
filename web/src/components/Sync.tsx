@@ -77,7 +77,7 @@ export function SyncControls({ live }: { live: Live }) {
         <RotateCw size={16} strokeWidth={2.2} className={cn(running && live.progress?.kind !== "test" && "animate-spin [animation-duration:1.1s]")} />
         <span className="hidden lg:inline">Refresh</span>
       </button>
-      <span title={tip} className="hidden whitespace-nowrap pr-1 text-[12.5px] tabular-nums text-faint xl:inline">{running ? stageText(live) : label}</span>
+      <span title={tip} className="hidden whitespace-nowrap pr-1 text-[12.5px] tabular-nums text-faint min-[1420px]:inline">{running ? stageText(live) : label}</span>
       <button type="button" onClick={() => setMenu((v) => !v)} aria-label="Sync menu" aria-expanded={menu}
         className="grid h-10 w-8 place-items-center rounded-r-full text-mute transition hover:bg-[#f3f3f3] hover:text-ink"><ChevronDown size={15} /></button>
       {menu && (
@@ -229,6 +229,8 @@ export function Banners({ st, posts }: { st: Status | null; posts: number }) {
   if (!st) return null;
   const out: { key: string; text: React.ReactNode; action?: React.ReactNode }[] = [];
   const failed = (["openai", "gemini", "typesafe"] as const).filter((k) => st.keys[k].ok === false);
+  // on a new install the wall itself (empty) or the import card (stopped) says what to do next
+  if (st.setup && (!posts || st.setup.import?.status === "failed")) return null;
   if (!st.keys.x_connected) out.push({ key: "x", text: <>X isn’t connected, so Refresh is off.{posts ? " Your saved posts are all here." : ""}</>, action: <a href="#settings" className="font-semibold text-ink underline decoration-[#cfcfcf] underline-offset-4 hover:decoration-ink">Open Settings</a> });
   else if (st.keys.x_client_id.ok === false) out.push({ key: "xk", text: <>X: {st.keys.x_client_id.detail || "key failed"}</>, action: <a href="#settings" className="font-semibold text-ink underline underline-offset-4">Settings</a> });
   for (const k of failed) out.push({ key: k, text: <>Key failed: {k === "openai" ? "OpenAI" : k === "gemini" ? "Gemini" : "TypeSafe"}{st.keys[k].detail ? ` (${st.keys[k].detail.replace(/^.*\((HTTP \d+)\).*$/, "$1")})` : ""}</>, action: <a href="#settings" className="font-semibold text-ink underline underline-offset-4">Fix in Settings</a> });

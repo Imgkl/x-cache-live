@@ -5,6 +5,20 @@ code, publishes the image and writes the GitHub release from the entry here.
 
 Images: `ghcr.io/imgkl/x-cache-live:<version>`, or `:latest`, for amd64 and arm64.
 
+## v2026.12.1 — 2026-12-25
+
+- **First-time setup.** A new install now walks you through it: connect X, add
+  the three AI keys (tried out as you paste them), choose your folders, and
+  bring in the latest 50, 200 or all of your bookmarks. You can leave it at any
+  point and carry on later. Libraries that already have posts never see it.
+- Folders you don't need can be switched off during setup, and your own added.
+- While bookmarks come in, a card shows how far it is and how long is left. If
+  it stops, it says why, and Continue picks up the missing ones.
+- Fetch all puts every post in its place in X's order as it is saved. Before, a
+  run that stopped halfway could leave older posts on top.
+- The setup page says so when the address you're on is one X may not accept.
+- Refresh no longer overlaps the search box on medium-width windows.
+
 ## v2026.12.0 — 2026-12-24
 
 First public release.

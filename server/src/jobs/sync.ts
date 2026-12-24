@@ -63,7 +63,8 @@ export function endOnProviderError(ctx: Ctx, run: RunHandle, e: unknown, partial
   throw e;
 }
 
-export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean): Promise<JobResult> {
+/** `limit` (fetch all only): stop after the newest N bookmarks. The first-time setup starts small and brings in the rest later. */
+export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean, limit?: number): Promise<JobResult> {
   const known = knownIds(ctx);
   const gone = goneIds(ctx);
   const broken = dry ? new Set<string>() : brokenIds(ctx);
@@ -77,11 +78,13 @@ export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean
   const returned: string[] = []; // re-bookmarked posts, X order (newest first)
   const topOrder: string[] = []; // refresh: new + returned ids in X order, for placing them at the top
   let hitKnown = false;
+  let cut = false; // fetch all with a limit: X has more than was read
+  const most = Math.min(limit ?? X_WINDOW, X_WINDOW);
   try {
     let token: string | null = null;
     run.progress(0, 0, "Reading X bookmarks");
     for (;;) {
-      const page = await getBookmarksPage(ctx, run.id, mode === "refresh" ? REFRESH_PAGE : FETCH_ALL_PAGE, token);
+      const page = await getBookmarksPage(ctx, run.id, mode === "refresh" ? REFRESH_PAGE : Math.min(FETCH_ALL_PAGE, most - seen.length), token);
       stats.pages = (stats.pages as number) + 1;
       stats.x_resources = (stats.x_resources as number) + page.data.length;
       pages.push({ token, ids: page.data.map((p) => p.id) });
@@ -96,7 +99,7 @@ export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean
         if (hitKnown || !page.meta.next_token || (stats.pages as number) >= REFRESH_MAX_PAGES) break;
       } else {
         seen.push(...page.data);
-        if (!page.meta.next_token || seen.length >= X_WINDOW) break;
+        if (!page.meta.next_token || seen.length >= most) { cut = !!page.meta.next_token && most < X_WINDOW; break; }
       }
       token = page.meta.next_token!;
       run.progress(0, 0, `Reading X bookmarks · page ${stats.pages}`);
@@ -109,6 +112,7 @@ export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean
         if (gone.has(p.id)) returned.push(p.id); else newPosts.push(p);
       }
       stats.x_seen = seen.length;
+      stats.more = cut;
     }
     // authors, pictures and quoted posts, only for what gets stored. If X fails here the run ends with nothing written, and the next one starts over.
     const want = new Set([...newPosts.map((p) => p.id), ...broken]);
@@ -129,8 +133,8 @@ export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean
   const mediaCache = dry ? path.join(ctx.paths.tmp, String(run.id), "model") : undefined;
   const cc = classifyContext(ctx, run.id, dry, { mediaCache });
   const proposals: unknown[] = [];
-  const seqs = mode === "refresh" ? refreshSeqs(ctx, topOrder) : null;
-  if (!dry) for (const id of [...returned].reverse()) revive(ctx, id, seqs ? seqs.get(id)! : null);
+  const seqs = dry ? null : mode === "refresh" ? refreshSeqs(ctx, topOrder) : placeInOrder(ctx, seen.map((p) => p.id), new Set([...newPosts.map((p) => p.id), ...returned]));
+  if (seqs) for (const id of [...returned].reverse()) revive(ctx, id, seqs.get(id)!);
   const repairs = pages.flatMap((p) => p.ids).filter((id) => broken.has(id) && full.has(id)).map((id) => full.get(id)!.post);
   const ordered = [...newPosts, ...repairs].reverse();
   let fatal: JobResult | null = null;
@@ -176,9 +180,8 @@ export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean
         ctx.settings.touch();
         ctx.bus.emit("item.updated", { item: itemById(ctx, post.id) });
       } else {
-        const seq = seqs ? seqs.get(post.id)! : nextTopSeq(ctx);
         ctx.db.transaction(() => {
-          insertItem(ctx, post, en, seq, rec);
+          insertItem(ctx, post, en, seqs!.get(post.id)!, rec);
           saveDecision(ctx, post.id, rec, run.id);
         })();
         ctx.settings.touch();
@@ -196,13 +199,12 @@ export async function runSync(ctx: Ctx, run: RunHandle, mode: Mode, dry: boolean
   }
   if (fatal) return fatal;
 
-  // ---- 3. fetch all: place new items in X's save order, reconcile removed
+  // ---- 3. fetch all: reconcile removed
   let wouldFlag: string[] = [];
   if (mode === "fetch_all") {
-    if (!dry && (newPosts.length || returned.length)) reorderFetchAll(ctx, seen.map((p) => p.id), new Set([...newPosts.map((p) => p.id), ...returned]));
     const seenSet = new Set(seen.map((p) => p.id));
     const now = nowIso();
-    const windowComplete = seen.length < X_WINDOW;
+    const windowComplete = !cut && seen.length < X_WINDOW;
     const seqRows = ctx.db.prepare("SELECT id, save_seq, status FROM items").all() as { id: string; save_seq: number; status: string }[];
     const seqOf = new Map(seqRows.map((r) => [r.id, r.save_seq]));
     const knownSeen = seen.filter((p) => known.has(p.id)).map((p) => seqOf.get(p.id)!).filter((x) => x != null);
@@ -237,38 +239,33 @@ function refreshSeqs(ctx: Ctx, ids: string[]): Map<string, number> {
   [...ids].reverse().forEach((id, i) => m.set(id, base + 1 + i));
   return m;
 }
-function nextTopSeq(ctx: Ctx) { return (ctx.db.prepare("SELECT COALESCE(MAX(save_seq),0) m FROM items").get() as { m: number }).m + 1; }
 
 /**
- * Fetch all: each new item goes just above the newest known item that follows it in X's list
- * (keeps X's save order); with none following, above all. Renumbers save_seq (relative order only).
+ * Fetch all: where each new or returned post goes, in X's save order. Just above the nearest known post that follows it in
+ * X's list; when none follows, just below the nearest one before it; at the top when X lists no known post. Known posts are
+ * renumbered first to make room (relative order only), so every post is in its place from the moment it's saved, also
+ * when the run stops halfway.
  */
-function reorderFetchAll(ctx: Ctx, seenIds: string[], fresh: Set<string>) {
-  const all = (ctx.db.prepare("SELECT id FROM items ORDER BY save_seq DESC").all() as { id: string }[]).map((r) => r.id);
-  const existing = new Set(all.filter((id) => !fresh.has(id)));
-  const anchorOf = new Map<string, string | null>();
-  for (let i = 0; i < seenIds.length; i++) {
-    const id = seenIds[i];
-    if (!fresh.has(id)) continue;
-    let anchor: string | null = null;
-    for (let j = i + 1; j < seenIds.length; j++) if (existing.has(seenIds[j])) { anchor = seenIds[j]; break; }
-    anchorOf.set(id, anchor);
+function placeInOrder(ctx: Ctx, seenIds: string[], fresh: Set<string>): Map<string, number> {
+  const seqs = new Map<string, number>();
+  if (!fresh.size) return seqs;
+  const known = (ctx.db.prepare("SELECT id FROM items ORDER BY save_seq DESC").all() as { id: string }[]).map((r) => r.id).filter((id) => !fresh.has(id));
+  const isKnown = new Set(known);
+  const above = new Map<string, string[]>();
+  let run: string[] = [], last: string | null = null;
+  for (const id of new Set(seenIds)) {
+    if (fresh.has(id)) run.push(id);
+    else if (isKnown.has(id)) { above.set(id, run); run = []; last = id; }
   }
-  const order: string[] = seenIds.filter((id) => fresh.has(id) && anchorOf.get(id) == null);
-  const byAnchor = new Map<string, string[]>();
-  for (const id of seenIds) {
-    const a = anchorOf.get(id);
-    if (fresh.has(id) && a) byAnchor.set(a, [...(byAnchor.get(a) || []), id]);
-  }
-  for (const id of all) {
-    if (fresh.has(id)) continue;
-    order.push(...(byAnchor.get(id) || []), id);
-  }
+  const order = last == null ? [...run, ...known] : known.flatMap((id) => [...(above.get(id) ?? []), id, ...(id === last ? run : [])]);
+  order.forEach((id, i) => { if (fresh.has(id)) seqs.set(id, order.length - i); });
   ctx.db.transaction(() => {
     ctx.db.prepare("UPDATE items SET save_seq = -save_seq").run();
     const up = ctx.db.prepare("UPDATE items SET save_seq=? WHERE id=?");
-    order.forEach((id, i) => up.run(order.length - i, id));
+    order.forEach((id, i) => up.run(order.length - i, id)); // a post that isn't saved yet has no row to change
   })();
+  if (known.length) { ctx.settings.touch(); ctx.bus.emit("data.changed", { reason: "order" }); }
+  return seqs;
 }
 
 function insertItem(ctx: Ctx, post: XPost, en: Enriched, seq: number, rec: DecisionRecord) {

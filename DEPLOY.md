@@ -20,24 +20,28 @@ The first start creates `data/xcache.db` with 15 folders and no posts, and copie
 
 ## 2. Choose how you open it
 
-X only accepts a callback address you registered, letter for letter. Settings lists the ones for your setup, with a copy button.
+X only accepts a callback address you registered, letter for letter. The setup page shows the one for the address you have open, with a copy button.
 
 | | How you open it | Callback to register |
 |---|---|---|
 | **SSH tunnel** | `ssh -N -L 8080:127.0.0.1:8080 you@your-server`, then http://127.0.0.1:8080 | `http://127.0.0.1:8080/auth/x/callback` |
 | **Tailscale** | on the server: `sudo tailscale serve --bg 8080`, then `https://<name>.<tailnet>.ts.net` | `https://<name>.<tailnet>.ts.net/auth/x/callback` |
 
-- Use `http://127.0.0.1`, not `localhost` or a `.local` name: X insists.
+- Use `http://127.0.0.1`, not `localhost`, a `.local` name or the machine's network address: X documents only `https` addresses and `http://127.0.0.1`. After X is connected, any address works for everything else.
 - With Tailscale, also set `PUBLIC_BASE_URL` in `compose.yaml`, or the Public URL in Settings › Connections.
 
 ## 3. First time in the app
 
-1. Choose a username and password.
-2. **Settings › Connections**: paste the four keys (see below), Save, and press **Test** on each.
-3. **Connect X** and approve on x.com.
-4. In the Library, open the menu next to Refresh and choose **Fetch all**. It reads your latest 800 bookmarks at most and files them. Allow about half an hour for 800.
-5. File a few posts yourself wherever a folder is wrong, or use the **Teach** page. Those become the examples for later posts.
-6. Optional: Settings › Diagnostics runs one small real call per provider. Settings › Schedule refreshes by itself (off by default, and it stops at your monthly budget).
+Choose a username and password, and the setup page takes it from there:
+
+1. **Connect X** with the Client ID of an app you make at X (see below), and approve on x.com.
+2. **Add three AI keys.** Each is tried out as you paste it.
+3. **Choose your folders:** switch off what you don't need, add your own. This is the easy moment for it: once posts are in, folders can be added and reworded, but not removed.
+4. **Bring in your bookmarks:** the latest 50 to see how the sorting does, or all of them (X gives out 800 at most; about 20 minutes and $5). It carries on when you close the page, and if it stops halfway, *Continue* picks up the missing ones.
+
+You can leave the page at any point and carry on later. When the posts are in, file a few yourself wherever a folder is wrong, or use the **Teach** page: those become the examples for later posts.
+
+Optional: Settings › Schedule refreshes by itself (off by default, and it stops at your monthly budget), and Settings › Diagnostics runs one small real call per provider.
 
 ## 4. Backups, restore, updates
 
@@ -60,7 +64,8 @@ To update: `docker compose pull && docker compose up -d`. With a fixed version i
 |---|---|
 | Not healthy | `docker compose logs --tail=100`; check that `data/` belongs to 1000:1000 |
 | *X isn't connected* | Settings › Connections › Connect X |
-| X complains about `redirect_uri` | Register the exact address Settings shows for the page you're on |
+| X complains about `redirect_uri` | Register the exact address the setup page (or Settings) shows for the page you're on |
+| The import stopped | The card on the wall says why. *Continue* goes on from there and skips the posts that are already in |
 | *Key failed: OpenAI (401)* | Paste a new key, Save, Test |
 | *X rate limit, resumes at …* | Wait for that time |
 | Budget reached | Raise it in Settings › Schedule, or wait for next month |
@@ -75,28 +80,28 @@ To update: `docker compose pull && docker compose up -d`. With a fixed version i
 3. **Create App** (name, description, use case: "Personal dashboard for my own bookmarks"). If the console asks for a Project first, create one.
 4. In the app's **authentication / user authentication settings**, enable **OAuth 2.0**:
    - Type of app: **Native App** (a public client, no secret).
-   - App permissions: **Read and write** (needed to unbookmark). On OAuth 2.0 the real permissions come from the scopes the app requests: `tweet.read users.read bookmark.read bookmark.write offline.access`.
+   - App permissions, if it asks: **Read and write** (needed to unbookmark). On OAuth 2.0 the real permissions come from the scopes the app requests: `tweet.read users.read bookmark.read bookmark.write offline.access`.
    - **Callback URI / Redirect URL:** exactly the address(es) from step 2, for example `http://127.0.0.1:8080/auth/x/callback` and/or `https://<pi-name>.<tailnet>.ts.net/auth/x/callback`.
    - **Website URL:** any URL you own, e.g. `https://x.com/<your-handle>`.
 5. Save, then open **Keys and tokens** and copy the **Client ID** (under OAuth 2.0). You don't need the API Key, Bearer Token or Client Secret.
-6. In Settings: paste the Client ID → Save → **Connect X** → approve on x.com → Test.
+6. On the setup page: paste the Client ID → **Connect X** → approve on x.com. (Later: Settings › Connections.)
 
 ### OpenAI (for Luna)
 1. Add credit at **https://platform.openai.com/settings/organization/billing** (a few dollars is plenty).
 2. Create a key at **https://platform.openai.com/api-keys** → "Create new secret key" → copy it (it's shown once).
-3. In Settings: paste → Save → **Test** (checks access to `gpt-6-luna`).
+3. Paste it on the setup page, which checks that it can use `gpt-6-luna`.
 
 ### Google Gemini (for matching)
 1. Open **https://aistudio.google.com/apikey** (Google AI Studio → API keys) and create a key. AI Studio creates a default Google Cloud project for you.
 2. **Enable the paid tier:** go to **https://aistudio.google.com/billing** (or **Projects** at https://aistudio.google.com/projects → your project → **Set up billing**). New accounts use **Prepay**: buy credits, **minimum $5**; credits expire after 12 months; if the balance hits $0, the keys stop until you top up. Optionally set a project spend cap.
    - Why paid: on the free tier, Google marks the data as "Used to improve our products: Yes"; on the paid tier it's "No". Your bookmarks and images are personal, so use the paid tier. $5 covers years of use.
    - The Google Cloud $300 Welcome credit **can't** be used for the Gemini API.
-3. In Settings: paste → Save → **Test**.
+3. Paste it on the setup page.
 
 ### TypeSafe (for Jev)
 1. Sign up or log in at **https://console.typesafe.ai** and create a key at **https://console.typesafe.ai/keys**.
 2. Add credits in the console's billing area.
-3. In Settings: paste → Save → **Test** (`GET /v1/models`, free).
+3. Paste it on the setup page, which tries it for free.
 
 ---
 

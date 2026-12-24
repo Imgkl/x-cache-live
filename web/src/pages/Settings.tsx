@@ -196,7 +196,7 @@ const HOWTO: Record<string, ReactNode> = {
   x: <ol className="list-decimal space-y-1 pl-4">
     <li>Go to <a className="underline" href="https://console.x.com" target="_blank" rel="noreferrer">console.x.com</a> and sign in with the account whose bookmarks you want. Buy a little credit ($5 lasts years; bookmarks cost $0.001 each).</li>
     <li>Create an App (use case: “Personal dashboard for my own bookmarks”).</li>
-    <li>In its user authentication settings enable <b>OAuth 2.0</b>, type <b>Native App</b>, permissions <b>Read and write</b>.</li>
+    <li>In its user authentication settings enable <b>OAuth 2.0</b>, type <b>Native App</b>. If it asks about permissions, choose <b>Read and write</b>.</li>
     <li>Add the <b>callback URL shown below</b> exactly (add both if you use the SSH tunnel and Tailscale). Website URL: e.g. https://x.com/&lt;you&gt;.</li>
     <li>Copy the <b>Client ID</b> (OAuth 2.0, under Keys and tokens). You don’t need the API key, Bearer token or Client Secret.</li>
     <li>Paste it here → Save → Connect X → approve on x.com → Test.</li></ol>,
@@ -264,7 +264,7 @@ function Connections({ live, s, onSave }: { live: Live; s: SettingsT | null; onS
   const copy = async (u: string) => { if (await copyText(u)) { setCopied(u); setTimeout(() => setCopied(null), 1400); } else live.say("Couldn’t copy. Select the text and copy it by hand", "error"); };
   const urls = cb ? [...new Set([cb.current, cb.local, ...(cb.public ? [cb.public] : [])])] : [];
   return (
-    <Section id="connections" title="Connections" sub="Four keys, kept only on this Pi in data/secrets.json. Each Test makes one tiny call.">
+    <Section id="connections" title="Connections" sub="Four keys, kept only on this machine in data/secrets.json. Each Test makes one tiny call.">
       <KeyRow name="x_client_id" label="X" sub="OAuth 2.0 Client ID (Native App, PKCE)" state={st?.keys.x_client_id} live={live} placeholder="Paste the OAuth 2.0 Client ID">
         <div className="mt-3 rounded-2xl border border-[#ededed] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

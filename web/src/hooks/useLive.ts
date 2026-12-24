@@ -48,8 +48,9 @@ export function useLive(): Live {
   // folder tiles (covers, counts) come from the server: refresh just those shortly after a post changes folder or leaves
   const foldersTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshFolders = useCallback(() => {
-    if (foldersTimer.current) clearTimeout(foldersTimer.current);
+    if (foldersTimer.current) return; // already due: posts coming in one after the other mustn't keep putting it off
     foldersTimer.current = setTimeout(async () => {
+      foldersTimer.current = null;
       try { const d = await api<Pick<Data, "folders" | "allCovers">>("GET", "/api/data/folders"); setData((cur) => (cur ? { ...cur, ...d } : cur)); } catch { /* keep last */ }
     }, 800);
   }, []);
@@ -60,6 +61,12 @@ export function useLive(): Live {
     const items = i >= 0 ? d.items.map((x) => (x.id === it.id ? it : x)) : [it, ...d.items];
     return { ...d, items: order(items) };
   }), [refreshFolders]);
+  const addItems = useCallback((its: Item[]) => {
+    refreshFolders();
+    const ids = new Set(its.map((i) => i.id));
+    setData((d) => (d ? { ...d, items: order([...its, ...d.items.filter((x) => !ids.has(x.id))]) } : d));
+    setArrived((a) => [...a, ...ids]);
+  }, [refreshFolders]);
   const removeItem = useCallback((id: string) => { refreshFolders(); setData((d) => (d ? { ...d, items: order(d.items.filter((x) => x.id !== id)) } : d)); }, [refreshFolders]);
 
   useEffect(() => { void reloadData(); void refreshStatus(); }, [reloadData, refreshStatus]);
@@ -68,6 +75,9 @@ export function useLive(): Live {
     let es: EventSource | null = null;
     let retry = 0;
     let closed = false;
+    // a post on its own shows at once; hundreds in a row are added a few at a time, so the wall isn't moving all the time
+    let waiting: Item[] = [], shownAt = 0, timer: ReturnType<typeof setTimeout> | null = null, importing = false;
+    const show = () => { if (timer) clearTimeout(timer); timer = null; if (waiting.length) { addItems(waiting); waiting = []; shownAt = Date.now(); } };
     const connect = () => {
       es = new EventSource("/api/events");
       es.addEventListener("hello", () => { retry = 0; });
@@ -78,13 +88,15 @@ export function useLive(): Live {
       });
       es.addEventListener("run.progress", (e) => {
         const d = JSON.parse((e as MessageEvent).data);
+        importing = d.kind === "fetch_all";
         setProgress({ done: d.done, total: d.total, stage: d.stage, kind: d.kind, id: d.run_id });
       });
       es.addEventListener("item.added", (e) => {
         const { item } = JSON.parse((e as MessageEvent).data);
         if (!item) return;
-        patchItem(item);
-        setArrived((a) => [...a, item.id]);
+        waiting.push(item);
+        const wait = importing ? shownAt + 4000 - Date.now() : 0;
+        if (wait <= 0) show(); else timer ??= setTimeout(show, wait);
       });
       es.addEventListener("item.updated", (e) => {
         const { item, archived } = JSON.parse((e as MessageEvent).data);
@@ -95,10 +107,12 @@ export function useLive(): Live {
       es.addEventListener("data.changed", () => { void reloadData(); void refreshStatus(); });
       es.addEventListener("run.finished", (e) => {
         const { run } = JSON.parse((e as MessageEvent).data);
+        importing = false; show();
         setProgress(null);
         if (run) {
           const r: Run = { ...run, params: JSON.parse(run.params_json || "{}"), stats: JSON.parse(run.stats_json || "{}"), cost_total: (run.cost_x || 0) + (run.cost_openai || 0) + (run.cost_gemini || 0) + (run.cost_typesafe || 0) };
           setLastRun(r);
+          if (r.kind === "fetch_all") void reloadData(); // it can put older posts between the ones already here
         }
         void refreshStatus();
       });
@@ -110,8 +124,8 @@ export function useLive(): Live {
       };
     };
     connect();
-    return () => { closed = true; es?.close(); };
-  }, [patchItem, removeItem, refreshStatus, reloadData]);
+    return () => { closed = true; if (timer) clearTimeout(timer); es?.close(); };
+  }, [patchItem, addItems, removeItem, refreshStatus, reloadData]);
 
   // "Refreshed 2 h ago" and isNew expiry tick
   const [, setTick] = useState(0);

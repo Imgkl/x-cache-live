@@ -57,6 +57,8 @@ export const DEFAULTS = {
   tags_upgrade: 0,
   /** update-4 one-time taxonomy restore (Misc + Indie tools / apps back as folders); null until it has run */
   taxonomy_restore: null as null | RestoreState,
+  /** first-time setup, open on a new install until its first import is dismissed; null = done, or never needed */
+  setup: null as null | { folders: boolean; skipped: boolean },
 };
 export type RestoreState = {
   status: "applied" | "skipped" | "undone"; at: string; reason?: string; change_id?: number; run_id?: number;

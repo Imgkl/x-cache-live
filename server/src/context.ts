@@ -23,7 +23,7 @@ export type Ctx = {
   runner: Runner;
   paths: { taxonomy: string; rules: string; guide: string; media: string; tmp: string; eval: string };
   /** in-memory OAuth state store (TTL 10 min, §8) */
-  oauthStates: Map<string, { verifier: string; redirectUri: string; created: number }>;
+  oauthStates: Map<string, { verifier: string; redirectUri: string; created: number; back: "setup" | "settings" }>;
   /** set only on the context an accuracy test hands to the models: answers it can reuse */
   answers?: Answers;
 };

@@ -8,16 +8,16 @@ import type { XTokens } from "../secrets.js";
 export const SCOPES = "tweet.read users.read bookmark.read bookmark.write offline.access";
 const STATE_TTL = 10 * 60 * 1000;
 
-export function startAuth(ctx: Ctx, origin: string): string {
+export function startAuth(ctx: Ctx, origin: string, back: "setup" | "settings" = "settings"): string {
   const clientId = ctx.secrets.get("x_client_id");
-  if (!clientId) throw new ProviderError("x", null, "auth", "Add your X Client ID in Settings first");
+  if (!clientId) throw new ProviderError("x", null, "auth", "Add your X Client ID first");
   const redirectUri = origin + "/auth/x/callback";
   const verifier = b64url(crypto.randomBytes(32));
   const challenge = b64url(crypto.createHash("sha256").update(verifier).digest());
   const state = b64url(crypto.randomBytes(24));
   const now = Date.now();
   for (const [k, v] of ctx.oauthStates) if (now - v.created > STATE_TTL) ctx.oauthStates.delete(k);
-  ctx.oauthStates.set(state, { verifier, redirectUri, created: now });
+  ctx.oauthStates.set(state, { verifier, redirectUri, created: now, back });
   const q = new URLSearchParams({
     response_type: "code", client_id: clientId, redirect_uri: redirectUri, scope: SCOPES,
     state, code_challenge: challenge, code_challenge_method: "S256",

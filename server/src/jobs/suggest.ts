@@ -75,7 +75,15 @@ export function listSuggestions(ctx: Ctx) {
   }));
 }
 
-export function createFolder(ctx: Ctx, f: { name: string; description: string; typical?: string; slug?: string; not_for?: string }, origin: "suggested" | "manual") {
+type NewFolder = { name: string; description: string; typical?: string; slug?: string; not_for?: string };
+export function createFolder(ctx: Ctx, f: NewFolder, origin: "suggested" | "manual") {
+  const slug = insertFolder(ctx, f, origin);
+  bumpTaxonomy(ctx);
+  return slug;
+}
+
+/** The row only: whoever calls this bumps the taxonomy when done. */
+export function insertFolder(ctx: Ctx, f: NewFolder, origin: "suggested" | "manual") {
   const active = (ctx.db.prepare("SELECT COUNT(*) n FROM folders WHERE active=1").get() as { n: number }).n;
   if (active >= MAX_FOLDERS) throw new HttpError(400, "too_many_folders", `At most ${MAX_FOLDERS} folders (letters A–Y + Other)`);
   const name = f.name.trim().slice(0, 25);
@@ -89,7 +97,6 @@ export function createFolder(ctx: Ctx, f: { name: string; description: string; t
   const hue = (designs * 47) % 360;
   ctx.db.prepare("INSERT INTO folders (slug, name, description, typical, not_for, position, design, hue, covers_json, active, created_at, origin) VALUES (?,?,?,?,?,?,?,?,?,1,?,?)")
     .run(slug, name, f.description.trim(), (f.typical || "").trim(), (f.not_for || "").trim(), pos, 0, hue, "[]", nowIso(), origin);
-  bumpTaxonomy(ctx);
   return slug;
 }
 

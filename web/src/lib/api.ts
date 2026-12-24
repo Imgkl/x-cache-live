@@ -37,6 +37,11 @@ export type Status = {
   /** update 4: queued Unbookmark on X requests; the one-time "folders restored" notice (null once dismissed) */
   unbookmark_queue?: number;
   restore?: { at: string; misc: number; indie: number; user_labels: number; kept_user: number; run_id: number | null } | null;
+  /** first-time setup; null once done and for every library that never needed it. `front`: it takes the place of the empty wall */
+  setup: null | {
+    folders: boolean; skipped: boolean; front: boolean;
+    import: null | { run_id: number; status: "running" | "ok" | "partial" | "failed" | "cancelled"; error: string | null; started_at: string; limit: number | null; more: boolean };
+  };
 };
 export type Run = {
   id: number; kind: string; trigger: string; started_at: string; finished_at: string | null; status: string; error: string | null;

@@ -16,6 +16,7 @@ import { Logo } from "./components/Logo";
 import { AppHeader, PageTabs } from "./components/Header";
 import type { Live } from "./hooks/useLive";
 import { Banners } from "./components/Sync";
+import { ImportCard } from "./components/ImportCard";
 import { ToSortTray } from "./components/ToSort";
 import { Toast } from "./components/ui";
 import { effectiveTags, folderTagMap, matchesTags, visibleTagChips, type FolderTagMap } from "./lib/tags";
@@ -248,18 +249,19 @@ export default function App({ live }: { live: Live }) {
       <PageTabs />
 
       <Banners st={live.status} posts={data.items.length} />
-      <section className="px-4 pt-2 sm:px-8 sm:pt-3">
+      {live.status?.setup?.import && <div className="px-4 pb-5 pt-3 sm:px-8"><ImportCard live={live} items={data.items} /></div>}
+      {data.items.length > 0 && <section className="px-4 pt-2 sm:px-8 sm:pt-3">
         <FolderBand folders={band} selected={filters.folders} total={total} onPick={pickFolder} onToggle={toggleFolder} onAll={allFolders} />
-      </section>
+      </section>}
       <div ref={sentinel} className="h-px" />
 
-      <section className="px-4 pb-6 pt-8 sm:px-8 sm:pt-10">
+      {data.items.length > 0 && <section className="px-4 pb-6 pt-8 sm:px-8 sm:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="min-w-0">
             <h1 key={title} className="rise text-[28px] font-semibold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[38px]">{title}</h1>
             <p className="mt-2 text-[14.5px] text-mute">
               {sub}
-              <span className="text-faint"> · {filters.seed != null ? `${filtered.length} random picks` : refineCount ? `${filtered.length} of ${scopeCount}` : `${filtered.length} posts`}</span>
+              <span className="text-faint"> · {filters.seed != null ? `${filtered.length} random picks` : refineCount ? `${filtered.length} of ${scopeCount}` : `${filtered.length} post${filtered.length === 1 ? "" : "s"}`}</span>
               {images && filters.seed == null && filtered.length < scopeCount && !refineCount ? <span className="text-faint"> · images only</span> : null}
             </p>
           </div>
@@ -285,10 +287,11 @@ export default function App({ live }: { live: Live }) {
             unsureCount={data.items.filter((i) => i.unsure).length}
           />
         </div>
-      </section>
+      </section>}
 
       <main className="px-4 sm:px-8" ref={wallTop}>
         {data.items.length === 0 ? (
+          live.status?.setup ? <EmptySetup running={live.status.setup.import?.status === "running"} /> :
           <div className="mx-auto max-w-md py-24 text-center" data-testid="empty-library">
             <div className="text-[18px] font-semibold tracking-[-0.02em] text-ink">No saved posts yet</div>
             <p className="mt-1.5 text-[14px] text-mute">{live.status?.keys.x_connected ? "Choose Fetch all from the menu next to Refresh to bring in your bookmarks from X (the latest 800 at most)." : "Add your keys and connect X in Settings, then bring in your bookmarks."}</p>
@@ -356,6 +359,17 @@ export default function App({ live }: { live: Live }) {
       <Shortcuts open={help} onClose={() => setHelp(false)} />
       <ToSortTray open={tray} onClose={() => setTray(false)} live={live} folders={data.folders} onOpenItem={(id) => { setTray(false); openAt(id); }} />
       <Toast toast={live.toast} />
+    </div>
+  );
+}
+
+/** The wall before the first post of a new install. */
+function EmptySetup({ running }: { running: boolean }) {
+  return (
+    <div className="mx-auto max-w-md py-24 text-center" data-testid="empty-library">
+      <div className="text-[18px] font-semibold tracking-[-0.02em] text-ink">{running ? "The first posts are on their way" : "No saved posts yet"}</div>
+      <p className="mt-1.5 text-[14px] text-mute">{running ? "Each one shows up here as soon as it’s sorted." : "Finish the setup to bring in your bookmarks from X."}</p>
+      {!running && <a href="#setup" className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-white transition hover:bg-black">Continue setup</a>}
     </div>
   );
 }

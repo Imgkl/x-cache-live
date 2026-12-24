@@ -22,7 +22,7 @@ import { itemById, toApiItem, compactDecision, type ItemRow, type DecisionRow } 
 import { SECRET_NAMES, type SecretName } from "./secrets.js";
 import { startAuth, handleCallback, revoke } from "./x/oauth.js";
 import { ProviderError } from "./providers/http.js";
-import { runSync } from "./jobs/sync.js";
+import { runSync, X_WINDOW } from "./jobs/sync.js";
 import { runUnbookmark, runReclassify, reclassifyTargets, reclassifyEstimate, applyPreview, fileItem } from "./jobs/items.js";
 import { runSeedSetup, seedProgress } from "./jobs/seedSetup.js";
 import { JUDGE_MODELS } from "./classify/judge.js";
@@ -34,6 +34,7 @@ import { monthCost, scheduleMinutes, type Scheduler } from "./jobs/scheduler.js"
 import { readRules, writeRules, type Rule } from "./classify/rules.js";
 import { loadTaxonomy } from "./taxonomy.js";
 import { nowIso } from "./util.js";
+import { chooseFolders, closeSetup, resumeSetup, setupFolders, setupStatus, skipSetup } from "./setup.js";
 import { labelCandidates, reviewLabel, bulkAccept, undoLabels } from "./labels/review.js";
 import { getCredits, invalidateCredits } from "./credits/credits.js";
 import { teachList, teachAnswer, buildTeachSet } from "./labels/teach.js";
@@ -149,6 +150,7 @@ export function status(ctx: Ctx, sched?: Scheduler) {
     version: ctx.cfg.version,
     unbookmark_queue: n("SELECT COUNT(*) n FROM items WHERE unbookmark_queued_at IS NOT NULL"),
     restore: restoreNotice(ctx),
+    setup: setupStatus(ctx),
   };
 }
 
@@ -305,9 +307,14 @@ export function createApp(ctx: Ctx, opts: { scheduler?: Scheduler } = {}) {
   }));
 
   // ---- sync
-  const startSync = (mode: "refresh" | "fetch_all", dry: boolean) => ctx.runner.start(dry ? "dry_run" : mode, "manual", { mode, dry }, (run) => runSync(ctx, run, mode, dry));
+  const startSync = (mode: "refresh" | "fetch_all", dry: boolean, limit?: number) => ctx.runner.start(dry ? "dry_run" : mode, "manual", { mode, dry, ...(limit ? { limit } : {}) }, (run) => runSync(ctx, run, mode, dry, limit));
   app.post("/api/sync/refresh", (c) => started(c, startSync("refresh", false)));
-  app.post("/api/sync/fetch-all", (c) => started(c, startSync("fetch_all", false)));
+  app.post("/api/sync/fetch-all", async (c) => {
+    const { limit } = await body(c, z.object({ limit: z.number().int().min(1).max(X_WINDOW).optional() }));
+    const id = startSync("fetch_all", false, limit);
+    resumeSetup(ctx);
+    return started(c, id);
+  });
   app.post("/api/sync/dry-run", async (c) => {
     const b = await body(c, z.object({ mode: z.enum(["refresh", "fetch_all"]).default("refresh") }));
     return started(c, startSync(b.mode, true));
@@ -633,6 +640,14 @@ export function createApp(ctx: Ctx, opts: { scheduler?: Scheduler } = {}) {
     if (!DIAGNOSTICS.some((d) => d.id === id)) throw new HttpError(404, "not_found", "Unknown check");
     return started(c, ctx.runner.start("test", "manual", { diagnostic: id }, (run) => runDiagnostic(ctx, run, id)));
   });
+  // first-time setup (web: #setup)
+  app.get("/api/setup/folders", (c) => c.json(setupFolders(ctx)));
+  app.put("/api/setup/folders", async (c) => {
+    const b = await body(c, z.object({ keep: z.array(z.string().max(60)).max(60), add: z.array(z.object({ name: FolderBody.shape.name, description: FolderBody.shape.description })).max(20).default([]) }));
+    return c.json(chooseFolders(ctx, b.keep, b.add));
+  });
+  app.post("/api/setup/skip", (c) => { skipSetup(ctx); return c.json({ ok: true }); });
+  app.post("/api/setup/close", (c) => { closeSetup(ctx); return c.json({ ok: true }); });
   app.post("/api/setup/seed", async (c) => {
     const b = await body(c, z.object({ batch: z.boolean().optional() }));
     if (b.batch) throw new HttpError(400, "not_supported", "Batch mode isn't implemented; the normal run costs about $0.24 and is resumable");
@@ -681,23 +696,25 @@ export function createApp(ctx: Ctx, opts: { scheduler?: Scheduler } = {}) {
 
   // ---- X OAuth
   app.get("/auth/x/start", (c) => {
-    try { return c.redirect(startAuth(ctx, currentOrigin(ctx, c)), 302); }
-    catch (e) { return c.redirect(`/#settings?x_error=${encodeURIComponent((e as Error).message)}`, 302); }
+    const back = c.req.query("from") === "setup" ? "setup" : "settings";
+    try { return c.redirect(startAuth(ctx, currentOrigin(ctx, c), back), 302); }
+    catch (e) { return c.redirect(`/#${back}?x_error=${encodeURIComponent((e as Error).message)}`, 302); }
   });
   app.get("/auth/x/callback", async (c) => {
     const err = c.req.query("error");
-    if (err) return c.redirect(`/#settings?x_error=${encodeURIComponent(err === "access_denied" ? "You cancelled on x.com" : err)}`, 302);
+    const back = ctx.oauthStates.get(c.req.query("state") ?? "")?.back ?? "settings"; // the page Connect X was pressed on
+    if (err) return c.redirect(`/#${back}?x_error=${encodeURIComponent(err === "access_denied" ? "You cancelled on x.com" : err)}`, 302);
     const code = c.req.query("code"), state = c.req.query("state");
-    if (!code || !state) return c.redirect("/#settings?x_error=missing%20code", 302);
+    if (!code || !state) return c.redirect(`/#${back}?x_error=missing%20code`, 302);
     const runId = ctx.runner.createRun("test", "manual", { key: "x", step: "connect" });
     try {
       const me = await handleCallback(ctx, code, state, runId);
       ctx.runner.finishRun(runId, { status: "ok", stats: { key: "x", connected: me.username } });
-      return c.redirect("/#settings?x=connected", 302);
+      return c.redirect(`/#${back}?x=connected`, 302);
     } catch (e) {
       const msg = e instanceof ProviderError && e.message === "state mismatch" ? "Login expired or state mismatch. Press Connect X again" : (e as Error).message;
       ctx.runner.finishRun(runId, { status: "failed", error: msg });
-      return c.redirect(`/#settings?x_error=${encodeURIComponent(msg)}`, 302);
+      return c.redirect(`/#${back}?x_error=${encodeURIComponent(msg)}`, 302);
     }
   });
   app.get("/api/x/callback-url", (c) => {
